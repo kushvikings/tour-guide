@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tour Guide — Every town has a story</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23254c40'/%3E%3Cpath d='M21 43L43 21M26 21h17v17' fill='none' stroke='%23d9ec9e' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <meta name="description" content="Explore live maps, curated and location-based audio stories, and nearby restaurants and hotels along every drive." />
+  <script type="module" crossorigin src="./assets/index-sNtMUYKB.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CoMTOe6h.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="logo" aria-hidden="true">↗</span>
+      <span>tour guide<span class="brand-dot">.</span></span>
+    </div>
+    <nav aria-label="Main navigation">
+      <button class="nav active" id="exploreTab" type="button">Explore</button>
+      <button class="nav" id="placesTab" type="button">Dining &amp; Stays</button>
+      <button class="nav" id="savedTab" type="button">Saved <span id="savedCount">0</span></button>
+    </nav>
+    <span class="badge">A little curiosity. A better drive.</span>
+  </header>
+
+  <main>
+    <div class="intro">
+      <div>
+        <div class="eyebrow">The journey is the destination</div>
+        <h1>Every town has a story.</h1>
+        <p class="sub">Pick your interests. Discover the places between here and there.</p>
+      </div>
+      <div class="intro-actions">
+        <button class="secondary unit-toggle" id="unitToggle" type="button" title="Toggle distance units">mi</button>
+        <button class="primary" id="driveBtn" type="button">◉ &nbsp; Driving mode</button>
+      </div>
+    </div>
+
+    <!-- EXPLORE VIEW -->
+    <section id="exploreView">
+      <div class="layout">
+        <div class="explore-left">
+          <div class="map-shell">
+            <div class="map" id="exploreMap" aria-label="Interactive road trip map"></div>
+            <div class="map-label" id="mapLabel">
+              ↗ &nbsp; <span id="mapLabelText">SAMPLE ROAD TRIP</span> · <span id="mapCount">6 stops</span>
+            </div>
+            <div class="map-controls" role="group" aria-label="Map controls">
+              <button class="map-ctrl-btn" id="mapStyleBtn" type="button" title="Switch map style">Map: Warm</button>
+              <button class="map-ctrl-btn" id="mapFitBtn" type="button" title="Fit route in view">⤢ Fit</button>
+            </div>
+            <div class="map-note" id="mapNote">Live map · Click any pin to explore</div>
+          </div>
+
+          <div class="route-card">
+            <div class="route-info">
+              <b id="routeName">Dallas → Pittsburgh</b>
+              <small id="routeSub">6 curated stops · Explore at your own pace</small>
+            </div>
+            <div class="route-card-actions">
+              <button class="secondary" id="routeBtn" type="button">Edit trip ↗</button>
+            </div>
+          </div>
+
+          <!-- Jump to any town / search bar -->
+          <div class="search-wrap">
+            <form class="town-search" id="townSearchForm" role="search" autocomplete="off">
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <input
+                id="townSearchInput"
+                type="search"
+                placeholder="Search any city or town for live stories, dining &amp; stays…"
+                aria-label="Search city or town"
+              />
+              <button class="secondary btn-compact" id="townSearchSubmit" type="submit">Go</button>
+            </form>
+            <div class="autocomplete hidden" id="townAutocomplete" role="listbox"></div>
+          </div>
+
+          <div class="status" id="locationStatus" role="status" aria-live="polite">
+            Live map ready. Choose a town on the map, search any place, or turn on GPS.
+          </div>
+
+          <div class="toolbar">
+            <button class="secondary" id="gpsBtn" type="button">⌖ Use my location</button>
+            <button class="secondary" id="discoverBtn" type="button">✦ Discover nearby stories</button>
+            <button class="secondary" id="demoBtn" type="button">↗ Next stop</button>
+            <label class="toggle-pill" title="Automatically play a story when GPS enters a stop">
+              <input type="checkbox" id="autoNarrateToggle" />
+              <span>Auto-play GPS</span>
+            </label>
+          </div>
+
+          <div class="section-title">
+            <h2>Follow your curiosity</h2>
+            <span id="filterHint">Filter the stories</span>
+          </div>
+          <div class="chips" id="filters"></div>
+
+          <div class="section-title">
+            <h2 id="stopsHeading">Along the way</h2>
+            <span id="stopCount"></span>
+          </div>
+          <div class="stops" id="stops"></div>
+
+          <div class="section-title live-section-head">
+            <div>
+              <h2>Location-based stories</h2>
+              <small class="section-sub" id="liveStoriesSub">Live Wikipedia discoveries near the selected town</small>
+            </div>
+            <button class="secondary btn-compact" id="refreshStoriesBtn" type="button">↻ Refresh</button>
+          </div>
+          <div class="live-stories" id="liveStories"></div>
+
+          <p class="hint">
+            Location-based stories come from Wikipedia Geosearch, routes from OSRM, and dining &amp; hotel listings from OpenStreetMap.
+            Plan and change settings while parked.
+          </p>
+        </div>
+
+        <aside class="explore-right">
+          <article class="story" id="storyCard">
+            <div class="story-head">
+              <div class="story-head-badges">
+                <span class="pill" id="storyTag"></span>
+                <span class="pill pill-live hidden" id="storyLiveBadge">✦ Live</span>
+              </div>
+              <button class="bookmark" id="saveBtn" type="button" aria-label="Save story">☆</button>
+            </div>
+
+            <div class="art" id="storyArt">
+              <img id="storyImg" class="hidden" alt="" loading="lazy" />
+              <svg id="storyFallbackSvg" viewBox="0 0 400 120" aria-hidden="true">
+                <circle cx="318" cy="28" r="25" fill="#f7edba" />
+                <path d="M0 105Q75 56 145 91Q236 27 400 100V120H0" fill="#b4c79d" />
+                <path d="M0 114Q150 80 400 111V120H0" fill="#8fa985" />
+                <g fill="#496a51">
+                  <path d="M92 104V71H110V104M123 104V52H141V104M155 104V38L166 20L177 38V104M190 104V63H217V104M230 104V48H246V104M259 104V75H288V104" />
+                  <path d="M76 104H305V110H76" />
+                </g>
+                <path d="M164 110L140 120H236L194 110" fill="#eee7c8" />
+              </svg>
+            </div>
+
+            <div class="meta" id="storyCity"></div>
+            <h2 id="storyTitle"></h2>
+            <div class="meta" id="storyMeta"></div>
+            <p id="storyText"></p>
+
+            <div class="story-actions">
+              <button class="primary" id="listenBtn" type="button">▶ &nbsp; Listen to this story</button>
+              <button class="secondary icon-btn" id="focusStoryMapBtn" type="button" title="Center on map" aria-label="Center story on map">◎</button>
+              <button class="secondary icon-btn" id="nextStoryBtn" type="button" aria-label="Next story">→</button>
+            </div>
+            <div class="source" id="source"></div>
+          </article>
+
+          <div class="nearby">
+            <button class="nearby-btn" id="foodQuickBtn" type="button">
+              <span aria-hidden="true">↗</span> Find restaurants
+            </button>
+            <button class="nearby-btn" id="hotelQuickBtn" type="button">
+              <span aria-hidden="true">↗</span> Find hotels
+            </button>
+          </div>
+
+          <div class="quick-places" id="quickPlaces">
+            <div class="quick-places-head">
+              <span id="quickPlacesTitle">Nearby in <b id="quickPlacesCity">Nashville</b></span>
+              <button class="link-btn" id="openPlacesTabBtn" type="button">Search &amp; filter →</button>
+            </div>
+            <div id="quickPlacesList" class="quick-places-list"></div>
+          </div>
+
+          <p class="hint" id="nearbyHint">
+            Live OpenStreetMap listings around the selected stop. Hours, phone numbers, and websites depend on contributor data.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- DINING & STAYS VIEW -->
+    <section id="placesView" class="hidden">
+      <div class="places-toolbar">
+        <div class="places-search-group">
+          <form class="town-search" id="placesAreaForm" role="search" autocomplete="off">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input id="placesAreaInput" type="search" placeholder="Search area or city (e.g. Louisville, KY)…" aria-label="Search area for restaurants and hotels" />
+            <button class="primary btn-compact" type="submit">Search area</button>
+          </form>
+          <div class="autocomplete hidden" id="placesAutocomplete" role="listbox"></div>
+        </div>
+
+        <div class="places-controls">
+          <div class="segmented" role="group" aria-label="Place category">
+            <button class="seg-btn active" data-place-type="restaurant" type="button">Restaurants</button>
+            <button class="seg-btn" data-place-type="hotel" type="button">Hotels &amp; Stays</button>
+            <button class="seg-btn" data-place-type="all" type="button">All</button>
+          </div>
+
+          <label class="inline-field">
+            Radius
+            <select id="placesRadius">
+              <option value="1500">1.5 km</option>
+              <option value="3000">3 km</option>
+              <option value="5000" selected>5 km</option>
+              <option value="10000">10 km</option>
+              <option value="20000">20 km</option>
+            </select>
+          </label>
+
+          <label class="inline-field">
+            Sort
+            <select id="placesSort">
+              <option value="distance" selected>Nearest</option>
+              <option value="info">Most details</option>
+              <option value="name">Name (A–Z)</option>
+            </select>
+          </label>
+
+          <input id="placesKeywordInput" class="keyword-input" type="search" placeholder="Filter by name or cuisine…" aria-label="Filter results by name or cuisine" />
+        </div>
+      </div>
+
+      <div class="places-meta-row">
+        <div class="status" id="placesStatus" role="status">Search restaurants and hotels around your selected town.</div>
+        <div class="ext-links">
+          <a id="extGoogleFood" target="_blank" rel="noopener">Google Maps Restaurants ↗</a>
+          <a id="extGoogleHotel" target="_blank" rel="noopener">Google Maps Hotels ↗</a>
+        </div>
+      </div>
+
+      <div class="places-layout">
+        <div class="places-map-shell">
+          <div class="map places-map" id="placesMap" aria-label="Map of nearby restaurants and hotels"></div>
+          <div class="map-label" id="placesMapLabel">⌖ &nbsp; Searching area</div>
+        </div>
+        <div class="places-list-wrap">
+          <div id="placesList" class="places-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SAVED VIEW -->
+    <section id="savedView" class="hidden">
+      <div class="section-title saved-head">
+        <div>
+          <h2>Your saved collection</h2>
+          <span>Stored locally in this browser when available</span>
+        </div>
+        <div class="segmented" role="group" aria-label="Saved category">
+          <button class="seg-btn active" id="savedStoriesSeg" type="button">Stories (<span id="savedStoriesCount">0</span>)</button>
+          <button class="seg-btn" id="savedPlacesSeg" type="button">Places (<span id="savedPlacesCount">0</span>)</button>
+        </div>
+      </div>
+      <div id="savedList"></div>
+    </section>
+  </main>
+
+  <!-- BOTTOM AUDIO PLAYER -->
+  <div class="bottom" id="player">
+    <div class="player-progress" aria-hidden="true"><div class="player-progress-fill" id="playerProgressFill"></div></div>
+    <div class="bottom-title">
+      <span id="playerTitle">Your next story awaits</span>
+      <small id="playerStatus">Browser voice narration</small>
+    </div>
+    <div class="transport">
+      <button id="prevBtn" type="button" aria-label="Previous story">‹</button>
+      <button class="play" id="playBtn" type="button" aria-label="Play narration">▶</button>
+      <button id="skipBtn" type="button" aria-label="Next story">›</button>
+    </div>
+    <div class="wave" id="wave" aria-hidden="true"></div>
+    <div class="player-settings">
+      <label class="speed-wrap">
+        Voice
+        <select class="speed voice-select" id="voiceSelect" aria-label="Narration voice">
+          <option value="">Default</option>
+        </select>
+      </label>
+      <label class="speed-wrap">
+        Speed
+        <select class="speed" id="speed" aria-label="Narration speed">
+          <option value="0.85">0.85×</option>
+          <option value="1" selected>1×</option>
+          <option value="1.2">1.2×</option>
+          <option value="1.5">1.5×</option>
+          <option value="1.75">1.75×</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <!-- ROUTE DIALOG -->
+  <dialog id="routeDialog">
+    <h2>Make the journey yours.</h2>
+    <div class="dialog-tabs" role="tablist">
+      <button class="dialog-tab active" id="tabSampleTrip" type="button" role="tab" aria-selected="true">Sample road trip</button>
+      <button class="dialog-tab" id="tabCustomTrip" type="button" role="tab" aria-selected="false">Custom route</button>
+    </div>
+
+    <div id="sampleTripPanel">
+      <p>Choose a segment of the curated Dallas → Pittsburgh trip with real road geometry from OSRM.</p>
+      <label>Start
+        <select id="startSelect"></select>
+      </label>
+      <label>Finish
+        <select id="endSelect"></select>
+      </label>
+    </div>
+
+    <div id="customTripPanel" class="hidden">
+      <p>Enter any two cities or towns. We'll map the driving route, add stops along the way, and fetch location-based stories.</p>
+      <label>Start location
+        <input id="customStartInput" type="text" placeholder="e.g. Austin, TX" autocomplete="off" />
+      </label>
+      <label>Finish location
+        <input id="customEndInput" type="text" placeholder="e.g. Santa Fe, NM" autocomplete="off" />
+      </label>
+      <p class="dialog-hint" id="customRouteHint"></p>
+    </div>
+
+    <p id="routeError" role="alert"></p>
+    <div class="dialog-actions">
+      <button class="primary" id="applyRoute" type="button">Explore this trip</button>
+      <button class="secondary" id="cancelRoute" type="button">Cancel</button>
+    </div>
+  </dialog>
+
+  <!-- DRIVING MODE OVERLAY -->
+  <div class="drive-view hidden" id="driveView" role="dialog" aria-modal="true" aria-label="Driving mode">
+    <button class="exit" id="exitDrive" type="button">Exit driving mode ✕</button>
+    <div class="eyebrow" style="color:#c3d69e">Tour Guide · Audio view</div>
+    <h2 id="driveTitle"></h2>
+    <p id="driveCity"></p>
+    <div class="drive-progress"><div id="driveProgressFill"></div></div>
+    <div class="controls">
+      <button id="drivePrev" type="button" class="drive-secondary">← Prev</button>
+      <button id="drivePlay" type="button">▶ Listen</button>
+      <button id="driveNext" type="button">Next →</button>
+    </div>
+    <label class="drive-toggle">
+      <input type="checkbox" id="driveAutoNarrate" />
+      <span>Auto-play stories near my GPS location</span>
+    </label>
+    <p class="drive-safety">
+      Set up while parked. Keep your attention on the road.<br />
+      Location and audio require this app to remain open.
+    </p>
+  </div>
+
+</body>
+</html>
